@@ -21,6 +21,7 @@ function AppShell() {
   const [leads, setLeads] = useState([])
   const [page, setPage] = useState(1)
   const [pageCount, setPageCount] = useState(1)
+  const [analytics, setAnalytics] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -88,6 +89,25 @@ function AppShell() {
     }
   }
 
+  const fetchAnalytics = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch(`${API_BASE}/admin/agent-analytics/`, {
+        headers: { ...authHeaders },
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(data?.message || 'Failed to load analytics')
+      }
+      setAnalytics(data || [])
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const createLead = async (e) => {
     e.preventDefault()
     setError('')
@@ -141,6 +161,9 @@ function AppShell() {
   useEffect(() => {
     if (token) {
       fetchLeads(1)
+      if (currentUser?.role === 'ADMIN') {
+        fetchAnalytics()
+      }
     }
   }, [token])
 
@@ -193,6 +216,8 @@ function AppShell() {
               pageCount={pageCount}
               loading={loading}
               fetchLeads={fetchLeads}
+              analytics={analytics}
+              fetchAnalytics={fetchAnalytics}
             />
           }
         />
@@ -295,6 +320,8 @@ function CRMPage({
   pageCount,
   loading,
   fetchLeads,
+  analytics,
+  fetchAnalytics,
 }) {
   if (!token) {
     return <Navigate to="/login" replace />
@@ -310,6 +337,45 @@ function CRMPage({
             : 'You can only view leads assigned to you.'}
         </p>
       </section>
+
+      {currentUser?.role === 'ADMIN' ? (
+        <section className="card">
+          <div className="row">
+            <h2>Agent Analytics</h2>
+            <button className="button ghost" onClick={fetchAnalytics} disabled={loading}>
+              Refresh
+            </button>
+          </div>
+          {analytics.length === 0 ? (
+            <p className="muted">No analytics yet.</p>
+          ) : (
+            <div className="table">
+              <div className="table-row header">
+                <span>Agent</span>
+                <span>Total</span>
+                <span>New</span>
+                <span>Contacted</span>
+                <span>Qualified</span>
+                <span>Closed</span>
+                <span>Conversion %</span>
+                <span>Workload %</span>
+              </div>
+              {analytics.map((row) => (
+                <div key={row.agent} className="table-row">
+                  <span>{row.agent}</span>
+                  <span>{row.total_leads}</span>
+                  <span>{row.new}</span>
+                  <span>{row.contacted}</span>
+                  <span>{row.qualified}</span>
+                  <span>{row.closed}</span>
+                  <span>{row.conversion_rate}</span>
+                  <span>{row.workload_percent}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : null}
 
       <section className="card">
         <div className="row">

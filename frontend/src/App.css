@@ -110,6 +110,37 @@ input {
   margin-top: 1rem;
 }
 
+.table {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.table-row {
+  display: grid;
+  min-width: 720px;
+  grid-template-columns: 1.4fr repeat(7, minmax(90px, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.table-row.header {
+  font-weight: 600;
+  background: #e2e8f0;
+}
+
+@media (max-width: 900px) {
+  .table-row {
+    min-width: 680px;
+  }
+}
+
 .list {
   margin-top: 1rem;
   display: flex;
